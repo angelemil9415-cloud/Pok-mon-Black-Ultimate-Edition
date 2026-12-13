@@ -26,6 +26,12 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout Aletheia
+        uses: actions/checkout@v4
+        with:
+          repository: eidos-project/aletheia
+          path: aletheia
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -39,7 +45,8 @@ jobs:
             libglu1-mesa-dev
 
       - name: Configure CMake
-        run: cmake -S "${{ steps.locate.outputs.src_dir }}" -B build -G Ninja
+        run: cmake -S "${{ steps.locate.outputs.src_dir }}" -B build -G Ninja -DALETHEIA_ROOT="$GITHUB_WORKSPACE/aletheia"
 
       - name: Build
         run: cmake --build build -j"$(nproc)"
+        
