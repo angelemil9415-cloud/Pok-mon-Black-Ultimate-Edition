@@ -1,0 +1,45 @@
+name: Build Engine
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate project root
+        id: locate
+        run: |
+          if [ -f "CMakeLists.txt" ]; then
+            echo "src_dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "Pokemon_Black_Remastered_v0.21/CMakeLists.txt" ]; then
+            echo "src_dir=Pokemon_Black_Remastered_v0.21" >> "$GITHUB_OUTPUT"
+          else
+            echo "No se encontró CMakeLists.txt en la raíz ni en Pokemon_Black_Remastered_v0.21"
+            exit 1
+          fi
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libssl-dev \
+            libgl1-mesa-dev \
+            libglu1-mesa-dev
+
+      - name: Configure CMake
+        run: cmake -S "${{ steps.locate.outputs.src_dir }}" -B build -G Ninja
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
